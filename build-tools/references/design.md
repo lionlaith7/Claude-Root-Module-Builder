@@ -1,4 +1,11 @@
-# Unified design system for module WebUIs
+# Unified design system for module WebUIs and apps
+
+> **v4.0 (2026-12-02):** merged with the owner's general app design spec
+> (`DESIGN-SPEC.md`, 2026-12-02). For **apps**, the app spec at the end of
+> this file wins (per-device Dynamic Color, floating pill nav, AR/EN/ZH,
+> chibi icon). For **module WebUIs**, the FinaSU token system below stays
+> the default palette, upgraded with the same pill nav, language switch
+> and appearance settings. Developer/author is always `lionlaith7`.
 
 One design language, three sources, merged deliberately (2026-11-25):
 
@@ -49,7 +56,10 @@ Rules:
   `prefers-color-scheme: light`. Never pure black backgrounds; layered
   navy/grays instead (Apple dark-mode rule, M3 tonal elevation).
 - Contrast ≥ 4.5:1 for body text in both themes.
-- No dynamic color in a WebView — the scheme is fixed by these tokens.
+- No dynamic color inside a WebView (a WebUI cannot read the wallpaper
+  scheme) — the WebUI scheme is fixed by these tokens, with a user-facing
+  theme/appearance picker. **Apps** are different: they use real per-device
+  Dynamic Color (see the app spec at the end of this file).
 
 ## Typography
 
@@ -89,12 +99,15 @@ hairline `outline` border instead of a drop shadow.
 
 ## Components
 
-- **Navigation bar** (M3) = **tab bar** (Apple): bottom, 3–6 destinations,
-  icon + label, selected = `primary` with a `primary-container` pill
-  behind the icon. Count badges (M3) on destinations that have a count.
-  Translucency (`backdrop-filter: blur`) allowed here and on the header
-  only — never on content cards, never stacked (Apple materials rule).
-  Respect `env(safe-area-inset-bottom)`.
+- **Floating pill navigation** (v4.0, supersedes the plain bottom bar):
+  a fully-rounded pill bar floating above the content with side/bottom
+  margins, 3–5 destinations. The **active destination expands** inside
+  the pill showing filled icon + page name as text; inactive ones are
+  icon-only. Count badges on destinations that have a count. Liquid
+  Glass translucency (`backdrop-filter: blur`) allowed here and on the
+  header only — never on content cards, never stacked (Apple materials
+  rule). Respect `env(safe-area-inset-bottom)`. In apps, page navigation
+  also works by **swipe**, synced with the pill in both directions.
 - **Cards**: grouped content in `surface` cards, 16 px side margins,
   14–16 px padding, hairline separators between rows inside a card.
 - **Banner cards** (FinaSU): a module with a `banner=` image gets a card
@@ -172,3 +185,56 @@ The user feels jank as brokenness. Budgets:
 - Proven on device: HotMod v2 (6-tab FinaSU-style manager UI),
   SysDiag Lab v2 (live dashboard), Sortify v9 (settings + actions),
   all on the FinaSU test device, 2026-11-25.
+
+## App design spec (2026-12-02 — mandatory for every app)
+
+Merged from the owner's `DESIGN-SPEC.md`. Applies to every app built with
+this skill, at every privilege tier (see references/apps.md). The transfer
+file with full reference-image analysis ships with the skill repo as
+`DESIGN-SPEC-TRANSFER-2026-12-02.md`.
+
+1. **Identity & language:** app name always in **English** (launcher and
+   UI). In-app language switch: **Arabic / English / Chinese**, instant,
+   persisted, RTL for Arabic (logical start/end everywhere).
+2. **Material 3 / Material You + Dynamic Color:** colors come from the
+   user's phone Material Color (Android 12+ wallpaper scheme) — the app
+   **and the launcher icon** follow it; no fixed brand palette. Static
+   seed fallback below Android 12 and when the user turns Material Color
+   off. M3 semantic roles only, no hard-coded hex in components. Light +
+   dark, following the system by default. Flutter: `dynamic_color`
+   package `DynamicColorBuilder` + `ColorScheme.fromSeed` fallback,
+   `useMaterial3` (Flutter 3.50+: `package:material_ui/material_ui.dart`).
+3. **Apple restraint + Liquid Glass:** generous whitespace, calm motion;
+   Liquid Glass (translucency + blur) as a layer on floating elements
+   only — M3 stays the foundation.
+4. **Floating pill nav + swipe:** as in Components above; active page
+   name visible as text inside the expanded pill; swipe between main
+   pages synced with the bar; spring motion, 60–120 fps.
+5. **Layout:** edge-to-edge with WindowInsets (status/nav bars, cutout,
+   keyboard); nothing hidden behind the notch; 8 dp grid; touch targets
+   ≥48 dp; body text ≥14 sp; contrast ≥4.5:1.
+6. **Settings (mandatory):** organized Settings section in every app,
+   including **appearance/color customization** (theme light/dark/system,
+   Material Color on/off, seed color, launcher-icon variants, character
+   themes when present), language, the app's own settings, and About
+   (name, version, developer `lionlaith7`).
+7. **App icon:** faceless chibi anime silhouette, flat colors, solid
+   background, centered bust, readable at 48 dp; the owner usually
+   assigns a famous anime character per app. Adaptive icon; color
+   variants follow Dynamic Color where the launcher allows.
+8. **Character themes (on request):** FinaSU-style full-screen character
+   themes (background art, chibi avatar, derived palette, display font
+   for headings) selectable in Settings; content stays readable
+   (scrim/blur, contrast preserved).
+9. **First-run tutorial (on request):** the app's chosen character guides
+   the user in an RPG dialogue-box style (rounded dialogue pill +
+   character bust overlapping it), skippable, re-openable from Settings.
+10. **Module WebUIs** follow the same spec as far as a WebView allows:
+    FinaSU tokens as default palette, floating pill nav with active page
+    name, AR/EN/ZH switch, appearance picker, banner cards with
+    `banner=`, chips, `ksu.exec` callback-name bridge + state.json
+    fallback (see references/webui.md).
+
+Compliance: before delivering any app or WebUI, walk this list item by
+item and state plainly what passed, what did not, and what was not tested
+on a real phone (`PASS_SIMULATED` at best without a device log).
