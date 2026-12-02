@@ -69,7 +69,7 @@ def main():
     ap.add_argument("--desc", default="")
     ap.add_argument("--version", default="v1.0.0")
     ap.add_argument("--versioncode", type=int, default=1)
-    ap.add_argument("--author", default="you")
+    ap.add_argument("--author", default="lionlaith7")  # developer is always lionlaith7 (owner rule, 2026-12-02)
     ap.add_argument("--out", default=".")
     ap.add_argument("--webui", action="store_true", help="include a webroot/ starter following references/webui.md")
     a = ap.parse_args()
