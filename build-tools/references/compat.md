@@ -18,3 +18,13 @@ More T3 facts from the same log:
 - Scripts with mode 0644 (no exec bit) ran fine: the manager invokes them via sh. Exec bit is not required.
 - SUSFS: `/sys/fs/susfs` does not exist even though the kernel has CONFIG_KSU_SUSFS=y. Detect SUSFS from kconfig, not from that path.
 - `wm size`/`wm density` fail from a module service ("Failure calling service window"); `dumpsys display` works. /proc/cpuinfo has no Hardware/model name lines on this kernel; use `ro.soc.model`.
+
+FinaSU source findings (T2, manager source read 2026-11-27; WebUI behaviour also T3 on device):
+- JS bridge is `ksu.exec(command, optionsJSON, callbackName)` — the callback-**name** form with `(errno, stdout, stderr)` (see webui.md).
+- WebUI files require the canonical path under `webroot/`; symlinks outside `webroot/` are blocked (404). Bind-mount is the fix.
+- `banner=` in module.prop is supported.
+- Extra JS APIs beyond stock KernelSU: `ksu.io()` (file IO) and `ksu.pm()` (package info) — feature-detect, never assume.
+
+More device facts (T3, 2026-12-02, RecentsAlive logs on the test device):
+- The `cached_app_freezer` settings key is ignored; the effective freezer switch is `device_config activity_manager use_freezer` (`use_freezer=false` proven, `freezer_off` CHECK PASS).
+- A stopped task has no surface: fresh captures of stopped tasks are empty/blank (applying them blanks Recents cards — see patterns.md).
