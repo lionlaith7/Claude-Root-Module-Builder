@@ -1,4 +1,4 @@
-# Apps with privilege tiers — Root / Shizuku / Normal (v4.0, 2026-12-02)
+# Apps with privilege tiers — Root / Shizuku / Normal (v4.1, 2026-12-02)
 
 Since v4.0 this skill builds **apps** as well as root modules. An app built
 with this skill must work at the **lowest privilege tier that can do the job**,
@@ -117,6 +117,60 @@ pill navigation with the active page name shown, swipe navigation, full
 Settings with appearance/color customization, notch/WindowInsets awareness,
 ≥48dp targets, ≥4.5:1 contrast. The privilege tier is shown honestly in
 Settings (current tier + how to upgrade), never hidden.
+
+## Companion-module bridge (v4.1)
+
+- Module = engine, app = UI. The module works without the app; the app
+  adds screens, not core function.
+- Data flows through the synchronous `api.sh` contract
+  (`live|report|profile|full|status`, JSON `schema:1`) — see
+  companion-api.md. Writes go through the allowlisted `cli.sh set`
+  pattern (patterns.md), never raw shell built from UI input.
+- The module's `action.sh` opens the companion app by default when it
+  is installed (owner rule, 2026-12-02), with an honest fallback note
+  when it is not.
+- A sandbox/virtual-phone feature mirrors the real device from the
+  provider's `profile` verb (specs, never identity/secrets). State the
+  ceiling: mount-namespace isolation + diff report, not a second OS.
+
+## Hard-won app lessons (2026-12-02)
+
+- **Never apply an unverified capture/result that can regress what
+  worked.** A fresh capture of a stopped task is blank; applying it
+  erased the frozen frame and blanked cards white/black (RecentsAlive
+  v1.4). Validate non-null/non-blank, keep the last good value, and
+  state platform ceilings (snapshot-rate cards; freeform windows are
+  the genuinely-live multi-app route) before building.
+- **UI trees can be stale.** An accessibility/UI dump once returned a
+  lockscreen tree while the phone was unlocked with the target app in
+  the foreground (Phone Agent, 2026-12-01) — the screenshot was the
+  truth, and the user's correction was right. Re-probe (screenshot)
+  before acting on a tree that contradicts reality; never argue with
+  the user's correction about their own phone.
+- **Arabic/RTL text input needs a real path.** Clipboard-plus-paste
+  produced `????` for Arabic in Phone Agent (bug 004). Use the IME /
+  accessibility `setText` route and test Arabic input explicitly;
+  paste is a fallback, not the plan.
+- **Health must be heartbeat-based.** A virtual-display daemon was dead
+  (last heartbeat a day old, no process) while `/health` still
+  reported it running (Phone Agent, 2026-11-30). Report health from a
+  fresh heartbeat timestamp + live pid check, never from cached state.
+- **Teach-by-guide, not literal replay.** When the user teaches a flow
+  with video/images/text (e.g. ordering a taxi), extract a semantic
+  skill — goal, steps, preconditions, confirmation gates — and execute
+  adaptively against the live UI. Spending/irreversible steps still
+  stop for explicit user confirmation with the concrete price/action.
+- **Multi-device fan-out is per-device honest.** Commands may target
+  one, a group, or all linked phones in parallel; report each device's
+  result separately. Partial failure is a result, not a success.
+- **Build-environment traps (this VM class, 2026-12-02):** Java
+  cacerts can vanish after a VM replacement — Gradle then fails SSL
+  with "Trust store file .../cacerts does not exist"; fix with
+  `sudo update-ca-certificates -f`, not by retrying the build. Keep
+  the default `java` at the version Gradle needs (17) even when a
+  newer JDK is installed for other tools (e.g. Ghidra needs JDK 25 —
+  wire it per-tool via `JAVA_HOME_OVERRIDE`, never by switching the
+  system default). Set `GRADLE_USER_HOME` explicitly in build scripts.
 
 ## Testing & statuses for apps
 
