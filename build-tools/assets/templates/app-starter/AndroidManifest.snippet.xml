@@ -1,0 +1,22 @@
+<!-- build-tools app-starter: manifest pieces for the three privilege tiers.
+     Developer: lionlaith7. Merge into the app manifest; delete what the
+     capability matrix does not need. -->
+
+<!-- Shizuku tier (only if the matrix needs it) -->
+<uses-permission android:name="moe.shizuku.manager.permission.API" />
+
+<!-- Normal tier: declare only what features actually use; request at
+     moment of use with a one-line rationale. Examples only: -->
+<!-- <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> -->
+<!-- <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" /> -->
+
+<application>
+    <!-- Shizuku provider (only if the matrix needs it) -->
+    <provider
+        android:name="rikka.shizuku.ShizukuProvider"
+        android:authorities="${applicationId}.shizuku"
+        android:enabled="true"
+        android:exported="true"
+        android:multiprocess="false"
+        android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+</application>
