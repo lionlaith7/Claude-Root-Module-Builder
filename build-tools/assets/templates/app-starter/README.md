@@ -1,6 +1,6 @@
 # App starter — privilege tiers (Root / Shizuku / Normal)
 
-Skeleton notes for an app built with build-tools v4.0. Read
+Skeleton notes for an app built with build-tools v4.1. Read
 `references/apps.md` (tiers, gateway pattern, checklists) and
 `references/design.md` (2026-12-02 design spec) first.
 
