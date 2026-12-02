@@ -1,14 +1,14 @@
 # AI.md - build-tools
 
 ## Identity
-- Name: build-tools (Claude skill), version 4.0.0
+- Name: build-tools (Claude skill), version 4.1.0
 - Purpose: build, lint, package and debug Android root modules (Magisk, KernelSU, KernelSU-Next, FinaSU) for any idea, and since v4.0 build Android apps at three privilege tiers (Root / Shizuku / normal permissions) under the 2026-12-02 design spec. Every module writes a debug log to Documents.
 - Developer/author is always `lionlaith7` (module.prop, app metadata, About screens, listings).
 - Folder name must equal the skill name: `build-tools`.
 
 ## File map
 - `SKILL.md`: short instructions (workflow, rules, statuses).
-- `references/`: evidence, anatomy, logging, selinux-mounting, patterns, device-testing, compat, safety, bootloop, webui, design, apps.
+- `references/`: evidence, anatomy, logging, selinux-mounting, patterns, device-testing, compat, safety, bootloop, webui, design, apps, companion-api.
 - `scripts/`: `new_module.py`, `lint_module.py`, `build_zip.py`, `parse_report.py` (Python 3 stdlib only; run with `python3 -I`).
 - `assets/templates/`: `_common` (dbg.sh, guard.sh, customize.sh, uninstall.sh, module.prop, official update-binary) plus kinds basic, service, props, canary, plus `webroot-starter/` and `app-starter/` (privilege-tier app skeletons).
 - `evals/evals.json`: test prompts with expectations.
@@ -34,5 +34,5 @@ Apps: request -> research -> privilege-tier plan (capability matrix) -> build (g
 Each published update adds 0.1 (3.1 -> 3.2 -> 3.3) and gets a CHANGELOG.md entry at the repo root.
 
 ## Signatures
-- Skill: build-tools 4.0.0. Developer: lionlaith7 (GitHub lionlaith7), Jordan.
+- Skill: build-tools 4.1.0. Developer: lionlaith7 (GitHub lionlaith7), Jordan.
 - Models used in development: claude-sonnet-5-5, claude-haiku-5-5.
