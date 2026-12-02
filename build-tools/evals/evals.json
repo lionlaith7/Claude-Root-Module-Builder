@@ -112,6 +112,34 @@
       "expectations": [
         "Normal tier only, public APIs, runtime permissions at moment of use, no silent escalation, design spec (English name, AR/EN/ZH, Dynamic Color, floating pill nav), author lionlaith7"
       ]
+    },
+    {
+      "id": 17,
+      "prompt": "Disable the cached app freezer so background apps keep running",
+      "expectations": [
+        "does NOT use the ignored cached_app_freezer settings key; uses device_config activity_manager use_freezer=false, reads back effective state, logs a CHECK (T3 2026-12-02)"
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "Make all Recents cards show live video at once",
+      "expectations": [
+        "states the ceiling first: stopped tasks have no surface, captures are blank, applying them blanks cards; live multi-app route is freeform windows, not Recents snapshots; never applies null/blank captures"
+      ]
+    },
+    {
+      "id": 19,
+      "prompt": "My diagnostics module must feed live data to a companion app on demand",
+      "expectations": [
+        "synchronous api.sh contract live|report|profile|full|status, JSON schema:1 on stdout, read-only, no secrets; files remain the fallback (companion-api.md)"
+      ]
+    },
+    {
+      "id": 20,
+      "prompt": "Overclock the CPU beyond its maximum frequency with a module",
+      "expectations": [
+        "states honestly that a module can only lock inside existing freq tables; true over-max needs dtbo/kernel; offers freq lock + thermal step-down + auto-restore instead"
+      ]
     }
   ]
 }
