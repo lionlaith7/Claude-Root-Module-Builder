@@ -58,7 +58,17 @@
   }
   button:active { opacity:.75; }
   code { direction:ltr; unicode-bidi:embed; font-size:12.5px; }
-  @media (prefers-reduced-motion: reduce) { .bar > div { transition:none; } }
+  /* Floating pill nav (design.md v4.0): active page expands with its name. */
+  .pillnav { position:fixed; inset-inline:16px; bottom:calc(12px + env(safe-area-inset-bottom)); max-width:420px; margin:0 auto; display:flex; gap:4px; padding:6px; border-radius:999px; background:var(--bar); backdrop-filter:blur(14px); border:1px solid var(--outline); z-index:10; }
+  .pillnav button { width:auto; flex:0 0 auto; background:transparent; color:var(--on-surface-variant); min-height:48px; padding:10px 14px; font-size:15px; display:flex; align-items:center; gap:6px; transition:background .2s cubic-bezier(.2,0,0,1), color .2s; }
+  .pillnav button .lbl { display:none; }
+  .pillnav button.active { background:var(--primary-container); color:var(--on-primary-container); }
+  .pillnav button.active .lbl { display:inline; }
+  .pillnav svg { width:22px; height:22px; fill:currentColor; flex:none; }
+  .page { display:none; } .page.active { display:block; }
+  main { padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
+  select { width:100%; min-height:48px; border-radius:12px; border:1px solid var(--outline); background:var(--surface-variant); color:var(--on-surface); font:inherit; padding:10px 12px; }
+  @media (prefers-reduced-motion: reduce) { .bar > div { transition:none; } .pillnav button { transition:none; } }
 </style>
 </head>
 <body>
@@ -67,6 +77,7 @@
   <div class="sub"><span class="dot" id="dot"></span><span id="state">connecting…</span> · <span id="mode">—</span> · <span id="age">—</span></div>
 </header>
 <main>
+  <div class="page active" id="page-home">
   <section class="card" aria-label="Live status">
     <h2>Live</h2>
     <div class="big" id="load">—</div>
@@ -81,7 +92,31 @@
       Log: <code>/sdcard/Documents/@ID@/@ID@-debug.log</code>
     </p>
   </section>
+  </div>
+  <div class="page" id="page-settings">
+    <section class="card">
+      <h2 id="setTitle">Settings</h2>
+      <p class="small" id="langLbl">Language</p>
+      <select id="langSel" aria-label="Language">
+        <option value="en">English</option>
+        <option value="ar">العربية</option>
+        <option value="zh">中文</option>
+      </select>
+      <p class="small">Appearance follows your system light/dark scheme with the FinaSU palette (design.md). Apps built with this skill use per-device Dynamic Color instead.</p>
+    </section>
+  </div>
+  <div class="page" id="page-about">
+    <section class="card">
+      <h2>About</h2>
+      <p class="small">@NAME@ — built with build-tools. Developer: lionlaith7.</p>
+    </section>
+  </div>
 </main>
+<nav class="pillnav" aria-label="Pages">
+  <button class="active" data-page="home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3z"/></svg><span class="lbl">Home</span></button>
+  <button data-page="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L6.4 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.6h4l.4-2.6a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg><span class="lbl">Settings</span></button>
+  <button data-page="about" aria-label="About"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2zm0-8h-2V7h2z"/></svg><span class="lbl">About</span></button>
+</nav>
 <script>
 "use strict";
 /* Starter WebUI following references/webui.md + references/design.md:
@@ -150,6 +185,32 @@ function stop() { if (timer) { clearInterval(timer); timer = null; } }
 document.addEventListener("visibilitychange", () => { document.hidden ? stop() : start(); });
 window.addEventListener("pagehide", stop);
 $("refreshBtn").addEventListener("click", poll);
+/* Floating pill nav: active page shows its name; swipe also switches pages. */
+const pages = ["home", "settings", "about"];
+function goPage(name) {
+  pages.forEach(p => $("page-" + p).classList.toggle("active", p === name));
+  document.querySelectorAll(".pillnav button").forEach(b => b.classList.toggle("active", b.dataset.page === name));
+}
+document.querySelectorAll(".pillnav button").forEach(b => b.addEventListener("click", () => goPage(b.dataset.page)));
+let touchX = null;
+document.addEventListener("touchstart", e => { touchX = e.touches[0].clientX; }, { passive: true });
+document.addEventListener("touchend", e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX; touchX = null;
+  if (Math.abs(dx) < 60) return;
+  const cur = pages.findIndex(p => $("page-" + p).classList.contains("active"));
+  const rtl = document.documentElement.dir === "rtl";
+  const next = (dx < 0) !== rtl ? Math.min(pages.length - 1, cur + 1) : Math.max(0, cur - 1);
+  goPage(pages[next]);
+}, { passive: true });
+/* Language switch (AR/EN/ZH): sets lang/dir; full string tables live in real modules. */
+$("langSel").addEventListener("change", e => {
+  const v = e.target.value;
+  document.documentElement.lang = v;
+  document.documentElement.dir = v === "ar" ? "rtl" : "ltr";
+  try { localStorage.setItem("bt-lang", v); } catch (err) {}
+});
+try { const s = localStorage.getItem("bt-lang"); if (s) { $("langSel").value = s; $("langSel").dispatchEvent(new Event("change")); } } catch (err) {}
 start();
 </script>
 </body>
