@@ -126,6 +126,8 @@ def lint(path, skip_log_policy=False):
                 add("LM035", "WARN", "wm command in %s: wm fails from a module service context (T3 2026-11-25); use dumpsys display or props" % n)
             if "thermal_zone" in joined and not re.search(r"(-gt|-ge|-lt|-le|>|<)\s*120\b|120000|plausible|range|filter", joined):
                 add("LM038", "WARN", "thermal_zone reads in %s without a plausible-range filter; some zones are levels/voltages, not temperatures (see patterns.md)" % n)
+            if "cached_app_freezer" in joined:
+                add("LM041", "WARN", "cached_app_freezer in %s: that settings key is ignored (T3 2026-12-02); the real freezer switch is 'device_config activity_manager use_freezer' — read back the effective state and log a CHECK (see patterns.md)" % n)
     cz = files.get("customize.sh")
     if cz is not None:
         lines = [l.strip() for l in cz.decode("utf-8", "replace").splitlines() if l.strip() and not l.strip().startswith("#")]
@@ -143,6 +145,8 @@ def lint(path, skip_log_policy=False):
                 add("LM039", "WARN", "innerHTML in %s: put device strings in the DOM with textContent only" % n)
             if "ksu.exec" in html and "fetch(" not in html:
                 add("LM040", "WARN", "ksu.exec in %s without a fetch fallback: a detected-but-silent bridge hangs the UI; always fall back to service-written JSON (HotMod v1.0 lesson, real device 2026-11-25)" % n)
+            if re.search(r"""(?:fetch|src|href)\s*\(?\s*["'](?:\.\./|/data/adb/)""", html):
+                add("LM042", "WARN", "WebUI reference escapes webroot/ in %s: FinaSU serves only canonical paths under webroot/ and blocks symlinks outside it (404, source-verified 2026-11-27); copy or bind-mount the file into webroot/ (see webui.md)" % n)
     if not skip_log_policy:
         if "dbg.sh" not in files:
             add("LM030", "ERROR", "dbg.sh missing (every module must write the debug log)")
