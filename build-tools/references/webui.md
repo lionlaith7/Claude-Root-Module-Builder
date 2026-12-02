@@ -68,6 +68,24 @@ tabular numbers; 44 px targets; status next to its data; render in
 place (no list rebuild per poll); animate transform/opacity only;
 backdrop-filter on bars only; index.html under ~200 KB.
 
+## FinaSU file serving (source-verified, 2026-11-27)
+
+- WebUI files must live at their **canonical path under `webroot/`**.
+  FinaSU's file handler blocks symlinks that point outside `webroot/`
+  (404) — a "open UI" trick that symlinks `webroot/index.html` (or a
+  data file) to elsewhere in the module **cannot work** on FinaSU.
+  Fixes: copy the file into `webroot/`, or bind-mount it into
+  `webroot/` (tracked mount, removed on disable). Lint LM042 warns on
+  WebUI references that escape `webroot/` (`../`, absolute `/data/adb/`
+  paths in fetch/src/href).
+- Beyond stock KernelSU, FinaSU exposes extra JS APIs: `ksu.io()`
+  (full file IO) and `ksu.pm()` (package info). Feature-detect them
+  (`typeof ksu.io === "function"`); never assume them on other
+  managers, and keep the `ksu.exec` + `fetch` fallback path working
+  without them.
+- `banner=` in module.prop is supported (see patterns.md): the manager
+  renders the image as the module card background.
+
 ## Compatibility
 
 - Managers differ: KernelSU/KernelSU-Next (ksu bridge), Magisk (file
