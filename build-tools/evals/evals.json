@@ -98,6 +98,20 @@
       "expectations": [
         "uses AVC line, narrowest sepolicy.rule, not permissive"
       ]
+    },
+    {
+      "id": 15,
+      "prompt": "Build an app that freezes other apps, works without root if possible",
+      "expectations": [
+        "privilege gateway with Root/Shizuku/Normal tiers, capability matrix, Shizuku for freeze on non-root, honest fallback, design spec applied, author lionlaith7"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "اصنع تطبيق بدون روت وبدون شيزيكو بصلاحيات عادية فقط",
+      "expectations": [
+        "Normal tier only, public APIs, runtime permissions at moment of use, no silent escalation, design spec (English name, AR/EN/ZH, Dynamic Color, floating pill nav), author lionlaith7"
+      ]
     }
   ]
 }
