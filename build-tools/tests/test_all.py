@@ -72,9 +72,9 @@ def main():
         bad = os.path.join(tmp, "bad")
         shutil.copytree(webui_dest, bad)
         with open(os.path.join(bad, "service.sh"), "a") as fh:
-            fh.write("\nwm size\ncat /sys/class/thermal/thermal_zone0/temp\n")
+            fh.write("\nwm size\ncat /sys/class/thermal/thermal_zone0/temp\nsettings put global cached_app_freezer 0\n")
         with open(os.path.join(bad, "webroot", "index.html"), "a") as fh:
-            fh.write('<script src="https://example.com/x.js"></script>\n')
+            fh.write('<script src="https://example.com/x.js"></script>\n<script>fetch("../state.json")</script>\n')
         with open(os.path.join(bad, "webroot", "bridge-only.html"), "w") as fh:
             fh.write('<script>ksu.exec("id", "{}", function(){});</script>\n')
         r = lint(bad)
@@ -82,6 +82,8 @@ def main():
         check("lint catches external URL (LM036)", "LM036" in r.stdout, r.stdout)
         check("lint catches unfiltered thermal (LM038)", "LM038" in r.stdout, r.stdout)
         check("lint catches bridge without fallback (LM040)", "LM040" in r.stdout, r.stdout)
+        check("lint catches ignored freezer key (LM041)", "LM041" in r.stdout, r.stdout)
+        check("lint catches webroot escape (LM042)", "LM042" in r.stdout, r.stdout)
 
         # Simulate canary + service stages under dash.
         for kind in ("canary", "service"):
