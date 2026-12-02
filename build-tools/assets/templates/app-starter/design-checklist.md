@@ -16,4 +16,7 @@ DESIGN-SPEC-TRANSFER-2026-12-02.md in the repo root.
 - [ ] Spring motion, instant touch feedback; empty/loading/error states designed
 - [ ] Privilege tier shown honestly in Settings; per-feature tier table delivered
 - [ ] Fallback tested: no root + no Shizuku → Normal tier opens without crash
+- [ ] No unverified capture/result can regress the UI (null/blank rejected, last good kept)
+- [ ] Health/status is heartbeat-based (fresh timestamp + live pid), never cached state
+- [ ] Arabic text input tested via IME/accessibility setText (not clipboard-paste only)
 - [ ] Status stated plainly: PASS_SIMULATED until on-device proof
