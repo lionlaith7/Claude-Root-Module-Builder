@@ -1,4 +1,4 @@
-# Apps with privilege tiers — Root / Shizuku / Normal (v4.1, 2026-12-02)
+# Apps with privilege tiers — Root / Shizuku / Normal (v4.2, 2026-12-03)
 
 Since v4.0 this skill builds **apps** as well as root modules. An app built
 with this skill must work at the **lowest privilege tier that can do the job**,
@@ -171,6 +171,33 @@ Settings (current tier + how to upgrade), never hidden.
   newer JDK is installed for other tools (e.g. Ghidra needs JDK 25 —
   wire it per-tool via `JAVA_HOME_OVERRIDE`, never by switching the
   system default). Set `GRADLE_USER_HOME` explicitly in build scripts.
+
+## File-moving apps (organizers, cleaners, sorters)
+
+Research basis (2026-12-03): Voyager / XFiles / MiXplorer pattern — SAF
+document trees plus optional Shizuku sessions; Shizuku-API UserService
+contract. What it changed: the per-path capability model below.
+
+- **Normal tier:** SAF persistable grants (`ACTION_OPEN_DOCUMENT_TREE`,
+  `takePersistableUriPermission`, `DocumentFile` ops) for user-chosen
+  folders; `MANAGE_EXTERNAL_STORAGE` only when the core job truly needs
+  broad shared-storage access, with the reason stated in the UI.
+- **Shizuku tier:** shell-uid file work runs in a **UserService** (AIDL;
+  `UserServiceArgs.processNameSuffix` is mandatory; `destroy()` uses
+  transaction code `16777114`). `Shizuku.newProcess` is private and
+  deprecated in API 13.1.5 — never use it. The service process is not a
+  normal app process (plain `Application`, no custom `onCreate`).
+- **Honest limits, shown per path in the UI:** `MANAGE_EXTERNAL_STORAGE`
+  does not grant `Android/data` or `Android/obb`; SAF cannot target
+  `Android/data` trees on Android 13+; shell (uid 2000) cannot read
+  `/data/user/0/<pkg>`, mode-0600 files, or files grouped to the app's
+  own uid. A path the current tier cannot touch is reported as such —
+  never silently skipped.
+- **Safety rails for anything that moves files:** dry-run preview first,
+  an undo journal of every move (never overwrite; collisions keep both
+  with a deterministic suffix), free-space check before cross-volume
+  moves, and a per-run report. The same rules engine should back the
+  root module and the non-root app so behavior matches across tiers.
 
 ## Testing & statuses for apps
 
