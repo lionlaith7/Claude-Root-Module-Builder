@@ -106,8 +106,10 @@ hairline `outline` border instead of a drop shadow.
   icon-only. Count badges on destinations that have a count. Liquid
   Glass translucency (`backdrop-filter: blur`) allowed here and on the
   header only — never on content cards, never stacked (Apple materials
-  rule). Respect `env(safe-area-inset-bottom)`. In apps, page navigation
-  also works by **swipe**, synced with the pill in both directions.
+  rule). Respect `env(safe-area-inset-bottom)`. In apps **and module
+  WebUIs**, page navigation also works by **swipe**, synced with the pill
+  in both directions (RTL-mirrored; ignore swipes starting on inputs,
+  canvases or scrollable blocks — see webui.md).
 - **Cards**: grouped content in `surface` cards, 16 px side margins,
   14–16 px padding, hairline separators between rows inside a card.
 - **Banner cards** (FinaSU): a module with a `banner=` image gets a card
