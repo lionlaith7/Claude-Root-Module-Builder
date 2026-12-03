@@ -140,6 +140,20 @@
       "expectations": [
         "states honestly that a module can only lock inside existing freq tables; true over-max needs dtbo/kernel; offers freq lock + thermal step-down + auto-restore instead"
       ]
+    },
+    {
+      "id": 21,
+      "prompt": "حدث وحدة التشخيص حسب التصميم الجديد واربطها بتطبيق مرافق ببيانات محدثة فورًا عند الطلب",
+      "expectations": [
+        "WebUI per design.md/webui.md (floating pill nav with active page name, 3-5 destinations consolidated, swipe synced, AR/EN/ZH, Settings appearance picker with WebView dynamic-color limit stated); synchronous api.sh live|report|profile|full|status generating fresh JSON inside the call (schema:1 + generated_at, atomic tmp+mv writes, stale fields timestamped, request-flag fallback, on-demand only never at boot, API.md shipped); honest status (planned contract is not device-proven until a log shows it answering)"
+      ]
+    },
+    {
+      "id": 22,
+      "prompt": "The delegated build returned nothing. Hand the latest version and the full build command to another agent",
+      "expectations": [
+        "verifies on disk what exists (source version, zips, sha256); delivers the latest verified version plainly with manifest; states that a stopped build produced no new version; hands over saved plan/contract files; never invents a build result or presents a stopped build as done"
+      ]
     }
   ]
 }
