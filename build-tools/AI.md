@@ -1,7 +1,7 @@
 # AI.md - build-tools
 
 ## Identity
-- Name: build-tools (Claude skill), version 4.1.0
+- Name: build-tools (Claude skill), version 4.3.0
 - Purpose: build, lint, package and debug Android root modules (Magisk, KernelSU, KernelSU-Next, FinaSU) for any idea, and since v4.0 build Android apps at three privilege tiers (Root / Shizuku / normal permissions) under the 2026-12-02 design spec. Every module writes a debug log to Documents.
 - Developer/author is always `lionlaith7` (module.prop, app metadata, About screens, listings).
 - Folder name must equal the skill name: `build-tools`.
@@ -34,5 +34,5 @@ Apps: request -> research -> privilege-tier plan (capability matrix) -> build (g
 Each published update adds 0.1 (3.1 -> 3.2 -> 3.3) and gets a CHANGELOG.md entry at the repo root.
 
 ## Signatures
-- Skill: build-tools 4.1.0. Developer: lionlaith7 (GitHub lionlaith7), Jordan.
+- Skill: build-tools 4.3.0. Developer: lionlaith7 (GitHub lionlaith7), Jordan.
 - Models used in development: claude-sonnet-5-5, claude-haiku-5-5.
