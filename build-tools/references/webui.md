@@ -13,9 +13,10 @@ every manager, without hurting boot or battery.
   and inline SVG/CSS for icons. Never use emoji as UI icons.
 - Keep `index.html` small (under ~200 KB). Large data lives in JSON files
   the service writes, not in the HTML.
-- Include `<meta name="viewport" content="width=device-width, initial-scale=1">`,
-  correct `lang`/`dir` for the user's language, touch targets at least 44 px,
-  and no hover-only controls. Support `prefers-color-scheme` when practical.
+- Include `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`,
+  correct `lang`/`dir` for the user's language, touch targets at least 48 px,
+  and no hover-only controls. Respect `env(safe-area-inset-*)` (notch /
+  cutout) on header and nav. Support `prefers-color-scheme` when practical.
 
 ## Live data
 
@@ -41,6 +42,19 @@ every manager, without hurting boot or battery.
   plain message when data is old or missing. A stale dashboard that looks
   live is a bug.
 
+## No silent feature loss (version archaeology)
+
+When a module is updated or its WebUI rewritten, first diff the previous
+release zips against the current source: file lists, config keys, CLI
+verbs, WebUI element ids, JS functions and i18n keys. Engines often keep
+features (rules, sources, analytics, exports) whose *controls* vanish in
+a smaller rewritten WebUI — that is a regression, not a simplification
+(Sortify v9.1 vs v8.0). Rule: every config key and CLI verb has a WebUI
+control or an explicit "CLI-only" note in the README; every WebUI button
+maps to an allowlisted CLI verb; settings from old versions keep
+migrating and old keys keep working. The missing-feature inventory comes
+from the diff, never from memory.
+
 ## Security and correctness
 
 - No secrets in the WebUI, ever: no tokens, passwords, serials, accounts,
@@ -64,9 +78,39 @@ writing any WebUI; start from `assets/templates/webroot-starter/`, which
 ships the tokens.
 
 Non-negotiables (details in design.md): one accent color; grouped cards;
-tabular numbers; 44 px targets; status next to its data; render in
+tabular numbers; 48 px targets; status next to its data; render in
 place (no list rebuild per poll); animate transform/opacity only;
 backdrop-filter on bars only; index.html under ~200 KB.
+
+### 2026-12-02 design conditions applied to WebUIs (owner rule)
+
+The owner's app design spec applies to module WebUIs too, with the
+WebView limits stated plainly:
+
+- **Floating pill nav**: detached, fully-rounded pill bar (blur allowed
+  on the bar only), **3–5 destinations maximum**. If a module has more
+  sections than that (e.g. 9 tabs), consolidate them into ≤5 pages
+  (merge related live cards into one Overview; logs/probe/ideas fold
+  into System/Probe). The **active destination expands showing its page
+  name**; inactive ones are icon-only.
+- **Swipe navigation** between pages, synced with the pill both ways.
+  Respect RTL (swipe direction mirrors with `dir`), ignore swipes that
+  start on inputs, canvases or scrollable `<pre>` blocks, and animate
+  `transform`/`opacity` only (150–250 ms, `prefers-reduced-motion`).
+- **Language switch AR/EN/ZH** in Settings: full string dictionary,
+  `lang`/`dir` switch (`ar`=RTL, `en`/`zh`=LTR), choice persisted
+  (`localStorage` in try/catch). Numbers and paths stay LTR.
+- **Appearance customization in Settings** (mandatory): theme
+  auto/light/dark + accent picker (FinaSU pink `#ff4d7e` default).
+  A WebView **cannot read the phone's Dynamic Color** — say so in
+  Settings; the accent picker is the WebUI equivalent. Real Dynamic
+  Color belongs to apps (design.md app spec).
+- **Settings page** also shows companion-API status when the module
+  exposes `api.sh` (companion-api.md): last `profile.json`
+  `generated_at`, the `api.sh` path, and a user-triggered "refresh now"
+  that calls `api.sh profile`/`report` through the bridge and re-fetches.
+  When the bridge is absent or dead, disable that button with a reason —
+  never leave a dead control (see Compatibility below).
 
 ## FinaSU file serving (source-verified, 2026-11-27)
 
