@@ -6,11 +6,13 @@ description: >
   classify the task, search the installed skill catalog, read the best
   candidates, pick one primary skill (plus at most two supporting ones),
   and follow them. Also governs reply delivery: substantive replies go
-  inside an .md file attachment. Triggers: "which skill", "use your skills",
+  inside an .md file attachment. Also sizes each request's effort
+  (S/M/L/XL tiers, cheapest first) and keeps unused skills in dormancy
+  tiers. Triggers: "which skill", "use your skills",
   "استعمل مهاراتك", "أي مهارة", any task where a specialised skill might exist.
 ---
 
-# skill-router v1.1.0 - use the right skill for every task
+# skill-router v1.2.0 - use the right skill for every task
 
 With hundreds of skills installed, the failure mode is not missing a skill —
 it is using the wrong one, stacking five conflicting ones, or working from
@@ -42,6 +44,43 @@ memory when a skill already encodes the answer. This skill is the router.
 6. **No fit?** Research first (web, GitHub, docs), solve the task, and if
    the workflow is reusable, save it as a new custom skill so the next
    task routes to it.
+
+## Size the request first (effort tiers)
+
+Before routing, size the work and run it at the cheapest tier that can
+succeed; escalate only on evidence (full table in
+`references/sizing-and-dormancy.md`):
+
+- **S — trivial:** one step, reversible → direct answer/action. No skill
+  search, no subagents, no team.
+- **M — standard:** a few steps, one domain → light routing (steps 1–6
+  above, 1 primary skill), solo, verify.
+- **L — complex:** multi-step/multi-domain/research-heavy → full routing
+  + research-first + model-team with cross-review + todo tracking.
+- **XL — very complex:** irreversible/production/high-stakes → L +
+  pre-execution plan discussion with browser agents + checkpoints +
+  explicit PASS_REAL vs PASS_SIMULATED verification.
+
+Size is about the work, not the wording. Default down.
+
+## Recommender mode (Claude Code Setup pattern)
+
+At the start of a project or non-trivial task, analyze context without
+changing anything, then recommend at most 1–2 items per area — hooks/
+automations, sub-agents, skills/plugins, MCP/connectors — each with a
+one-line reason. Apply only what the task needs; never install or enable
+everything "just in case".
+
+## Dormancy tiers
+
+Skills sink deeper the less they are used: **0 core** and **1 active**
+stay in `~/workspace/custom-skills/`; **2 dormant**
+(`~/workspace/skills-archive/dormant/`, no use ~30–90 days) and **3 deep
+dormant** (`~/workspace/skills-archive/deep/`, 90+ days / stub body / zero
+usefulness) leave the active catalog and are restored on demand. Record
+every routing pick in `usage-ledger.md` (same folder as this file); no
+record = no evidence of use. Never delete for dormancy — move. Details
+and review/restore procedure: `references/sizing-and-dormancy.md`.
 
 ## Precedence
 
@@ -182,3 +221,9 @@ learning that an unrouted catalog is just noise.
 v1.1.0 (2026-11-26): added the Lessons section and the safe-catalog rule
 from the 24h self-test (48 graded routing runs, log in
 `~/workspace/modules/skill-router-tests/log.md`).
+
+v1.2.0 (2026-11-30): added request sizing (S/M/L/XL effort tiers),
+recommender mode (Claude Code Setup Automatic Recommender pattern, from a
+user-shared Facebook video), and skill dormancy tiers with a usage
+ledger (`references/sizing-and-dormancy.md`, `usage-ledger.md`). First
+dormancy pass moved 177 stub skills to `skills-archive/deep/`.
